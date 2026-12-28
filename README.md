@@ -1,105 +1,54 @@
-# 🚀 Complete SQL Guide
+# Complete SQL Guide
 
-![SQL Banner](https://upload.wikimedia.org/wikipedia/commons/8/87/Sql_data_base_with_logo.png)
+[![tests](https://github.com/ismail-hasan-tanjer/Complete-SQL-Guide/actions/workflows/tests.yml/badge.svg)](https://github.com/ismail-hasan-tanjer/Complete-SQL-Guide/actions/workflows/tests.yml)
 
-[![GitHub Repo Stars](https://img.shields.io/github/stars/ismail-hasan-tanjer/Complete-SQL-Guide?style=social)](https://github.com/ismail-hasan-tanjer/Complete-SQL-Guide)
-[![GitHub Forks](https://img.shields.io/github/forks/ismail-hasan-tanjer/Complete-SQL-Guide?style=social)](https://github.com/ismail-hasan-tanjer/Complete-SQL-Guide/fork)
-[![License](https://img.shields.io/github/license/ismail-hasan-tanjer/Complete-SQL-Guide)](LICENSE)
+SQL from `SELECT` to window functions, in nine short PostgreSQL scripts on one small shop database. Every script runs as it is, and all of them are run on every push.
 
-## 📌 Introduction
-Welcome to the **Complete SQL Guide**! 🚀 This repository is a structured, step-by-step resource to master SQL from scratch to an advanced level. Whether you're a beginner or a professional, you'll find value here.
+## Contents
 
-## 🔥 Why This Repository?
-✅ Covers all essential SQL topics (Basic ➝ Advanced)  
-✅ Hands-on SQL scripts for practical learning  
-✅ Supports multiple databases (MySQL, PostgreSQL, SQLite, etc.)  
-✅ Real-world examples and projects  
-✅ Optimized for learning and job preparation  
+| File | Topics |
+|---|---|
+| `01_sample_data.sql` | Tables, keys, checks and the sample data |
+| `02_select.sql` | `WHERE`, `ORDER BY`, `NULL`, date ranges, `CASE` |
+| `03_group_by.sql` | `GROUP BY`, `HAVING`, `FILTER`, counting with `NULL` |
+| `04_joins.sql` | Inner, left, anti and self joins, and the double-counting mistake |
+| `05_subqueries_and_ctes.sql` | Subqueries, CTEs, a recursive CTE |
+| `06_window_functions.sql` | Running totals, `lag`, `rank`, latest row per group |
+| `07_changing_data.sql` | `INSERT`, `UPDATE`, `DELETE`, upsert, transactions, savepoints |
+| `08_views_functions_triggers.sql` | Views, functions, triggers |
+| `09_indexes.sql` | Indexes and reading `EXPLAIN` |
+| `notes/first_notes.sql` | My first notes from 2025, on several databases. For reading, not for running |
 
-## 🛠 Supported Databases
-✅ MySQL  
-✅ PostgreSQL  
-✅ SQLite  
-✅ Microsoft SQL Server  
-✅ Oracle Database  
+## An example
 
-## 📚 Topics Covered
-### 🔹 Beginner Level
-- What is SQL?
-- Basic SQL Syntax
-- Creating & Managing Databases
-- Creating & Managing Tables
-- SELECT, INSERT, UPDATE, DELETE
+Latest order of each customer, from `06_window_functions.sql`:
 
-### 🔹 Intermediate Level
-- Filtering Data with WHERE & ORDER BY
-- Aggregate Functions (SUM, AVG, COUNT)
-- Joins (INNER, LEFT, RIGHT, FULL)
-- Subqueries & Nested Queries
+```sql
+SELECT customer_id, order_id, order_date
+FROM (
+    SELECT *, row_number() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS n
+    FROM orders
+) AS numbered
+WHERE n = 1
+ORDER BY customer_id;
+```
 
-### 🔹 Advanced Level
-- Stored Procedures & Functions
-- Triggers & Events
-- Transactions & ACID Properties
-- Indexing & Optimization
+## Run it
 
-## 📥 Installation Guide
-### 🔹 MySQL Setup
+You need PostgreSQL 14 or newer. Create an empty database, then run the files in order. The first one creates a schema called `shop`, replacing any schema with that name.
+
 ```sh
-sudo apt update && sudo apt install mysql-server
-mysql -u root -p
+createdb sql_guide
+psql -d sql_guide -f 01_sample_data.sql
+psql -d sql_guide -f 02_select.sql
 ```
 
-### 🔹 PostgreSQL Setup
-```sh
-sudo apt update && sudo apt install postgresql postgresql-contrib
-sudo -u postgres psql
-```
+In pgAdmin, open a file in the Query Tool and run it.
 
-### 🔹 SQLite Setup
-```sh
-sudo apt install sqlite3
-sqlite3 database.db
-```
+## SQL on real data
 
-## 🏗 How to Use This Repository
-1️⃣ Clone the repository:  
-```sh
-git clone https://github.com/ismail-hasan-tanjer/Complete-SQL-Guide.git
-```
-2️⃣ Navigate to the project directory:  
-```sh
-cd Complete-SQL-Guide
-```
-3️⃣ Explore SQL scripts inside the `scripts/` folder.
+[Late Delivery Analysis](https://github.com/ismail-hasan-tanjer/late-delivery-analysis) uses the same ideas on 99,441 real orders in nine tables.
 
-## 📂 Repository Structure
-```
-Complete-SQL-Guide/
-│── scripts/
-│   ├── basic.sql
-│   ├── advanced.sql
-│   └── examples/
-│── README.md
-│── LICENSE
-└── .gitignore
-```
+## License
 
-## 📌 Roadmap
-📍 **Phase 1**: SQL Fundamentals  
-📍 **Phase 2**: Intermediate SQL Concepts  
-📍 **Phase 3**: Advanced SQL Optimization  
-📍 **Phase 4**: Real-World Projects & Use Cases  
-
-## 🤝 Contributing
-Contributions are welcome! If you have any improvements or new SQL scripts, feel free to fork this repo and submit a pull request.
-
-## 🚀 Future Plans
-✅ More real-world SQL projects  
-✅ Optimization techniques for large-scale databases  
-✅ SQL interview preparation section  
-
-## 📧 Contact
-📩 **Email:** tanjerinfo@gmail.com  
-🔗 **LinkedIn:** [Md. Ismail Hasan Tanjer](https://www.linkedin.com/in/ismail-hasan-tanjer/)  
-
+[MIT](LICENSE)
